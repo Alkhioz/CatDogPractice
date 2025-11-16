@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dog vs Cat Classifier</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    form {
+      margin-bottom: 1.5rem;
+    }
+
+    #preview-container {
+      margin-top: 1rem;
+    }
+
+    #preview-image {
+      max-width: 300px;
+      border: 2px solid transparent;
+      display: none;
+    }
+
+    .result-label {
+      margin-top: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .result-label span.confidence {
+      font-weight: bold;
+      margin-left: 0.25rem;
+    }
+
+    .result-green {
+      color: #198754; /* bootstrap-ish green */
+      border-color: #198754;
+    }
+
+    .result-red {
+      color: #dc3545; /* bootstrap-ish red */
+      border-color: #dc3545;
+    }
+
+    #raw-json {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      background: #f5f5f5;
+      padding: 0.5rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dog vs Cat Classifier</h1>
+
+  <form id="form">
+    <input type="file" id="file-input" name="file" accept="image/*" required />
+    <button type="submit">Predict</button>
+  </form>
+
+  <div id="status"></div>
+
+  <div id="preview-container">
+    <img id="preview-image" alt="Preview" />
+    <div id="prediction" class="result-label"></div>
+    <pre id="raw-json"></pre>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const fileInput = document.getElementById('file-input');
+    const statusEl = document.getElementById('status');
+    const previewImage = document.getElementById('preview-image');
+    const predictionEl = document.getElementById('prediction');
+    const rawJsonEl = document.getElementById('raw-json');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      // Show local preview
+      const objectUrl = URL.createObjectURL(file);
+      previewImage.src = objectUrl;
+      previewImage.style.display = 'block';
+      previewImage.className = ''; // reset border classes
+
+      statusEl.textContent = 'Loading...';
+      predictionEl.textContent = '';
+      rawJsonEl.textContent = '';
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          statusEl.textContent = `Error: ${res.status} ${res.statusText}`;
+          rawJsonEl.textContent = text;
+          return;
+        }
+
+        const data = await res.json();
+
+        // Confidence as percentage
+        const confidence = typeof data.confidence === 'number'
+          ? data.confidence
+          : 0;
+        const confPercent = (confidence * 100).toFixed(1);
+
+        // Decide colors
+        const isConfident = confidence >= 0.7;
+        const resultClass = isConfident ? 'result-green' : 'result-red';
+
+        // Apply border color to image
+        previewImage.className = resultClass;
+
+        // Show label + confidence with same color
+        predictionEl.innerHTML = `
+          Prediction:
+          <span class="${resultClass}">${data.label}</span>
+          <span class="confidence ${resultClass}">(${confPercent}%)</span>
+        `;
+
+        // Show raw JSON response
+        rawJsonEl.textContent = JSON.stringify(data, null, 2);
+
+        statusEl.textContent = 'Done.';
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Error calling API';
+      }
+    });
+  </script>
+</body>
+</html>
+

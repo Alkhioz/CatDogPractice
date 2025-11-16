@@ -1,0 +1,69 @@
+# -------------------------------
+# Python bytecode / cache
+# -------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# -------------------------------
+# Virtual environments
+# -------------------------------
+.venv/
+venv/
+env/
+
+# -------------------------------
+# Build / packaging
+# -------------------------------
+build/
+dist/
+*.egg-info/
+
+# -------------------------------
+# Logs
+# -------------------------------
+*.log
+
+# -------------------------------
+# Test / coverage artifacts
+# -------------------------------
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache/
+.pytest_cache/
+
+# -------------------------------
+# IDE / editor junk
+# -------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------------
+# OS junk
+# -------------------------------
+.DS_Store
+
+# -------------------------------
+# ML / data stuff
+# -------------------------------
+
+# Training / validation / test datasets
+data/
+# or, if you want to keep data/ itself tracked but not its contents, you could do:
+# data/*
+# !data/.gitkeep
+# !data/README.md
+
+# Model checkpoints (if you save more than just the main one)
+*.pt
+*.pth
+*.ckpt
+
+# Jupyter notebooks checkpoints (if you use notebooks here)
+.ipynb_checkpoints/
+
