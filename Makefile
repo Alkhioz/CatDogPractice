@@ -1,4 +1,9 @@
-.PHONY: venv install train run clean
+.PHONY: venv install train split check run clean
+
+# Python executable from venv
+VENV_PYTHON = .venv/bin/python
+VENV_PIP = .venv/bin/pip
+VENV_UVICORN = .venv/bin/uvicorn
 
 # Create Python virtualenv
 venv:
@@ -6,22 +11,23 @@ venv:
 
 # Install dependencies into the venv
 install: venv
-	. .venv/bin/activate && pip install --upgrade pip && pip install -r requirements.txt
+	$(VENV_PIP) install --upgrade pip
+	$(VENV_PIP) install -r requirements.txt
 
 # Train the dog/cat classifier
 train:
-	. .venv/bin/activate && python train.py
+	$(VENV_PYTHON) train.py
 
 split:
-	. .venv/bin/activate && python split.py
+	$(VENV_PYTHON) split.py
 
 check:
-	. .venv/bin/activate && python check.py
+	$(VENV_PYTHON) check.py
+
 # Run the FastAPI inference service
 run:
-	. .venv/bin/activate && uvicorn service:app --reload --port 9000
+	$(VENV_UVICORN) service:app --reload --port 9000
 
 # Clean venv and any cached stuff
 clean:
 	rm -rf .venv __pycache__ */__pycache__
-
